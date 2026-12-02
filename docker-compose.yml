@@ -1,0 +1,114 @@
+services:
+  # --- Веб-сервер Nginx ---
+  nginx:
+    image: nginx:alpine
+    container_name: dev_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Монтируем папку на уровень выше, где лежат ВСЕ твои проекты:
+      - ../:/var/www/html
+      - ./nginx:/etc/nginx/conf.d:ro
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      - dev-network
+
+  # --- PHP 8.3 FPM ---
+  php:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    container_name: dev_php
+    restart: unless-stopped
+    volumes:
+      # Точно так же монтируем в PHP:
+      - ../:/var/www/html
+      - ./php/custom.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./php/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - dev-network
+
+  # --- Базы данных (выбираешь нужную при старте) ---
+  mysql:
+    image: mysql:8.0
+    container_name: dev_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: dev_db
+      MYSQL_USER: admin
+      MYSQL_PASSWORD:
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - dev-network
+
+  mariadb:
+    image: mariadb:11
+    container_name: dev_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: dev_db
+      MARIADB_USER: admin
+      MARIADB_PASSWORD:
+    ports:
+      - "3307:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - dev-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: dev_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: dev_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - dev-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: dev_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - dev-network
+
+  # --- phpMyAdmin ---
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: dev_pma
+    restart: unless-stopped
+    environment:
+      PMA_HOSTS: mysql,mariadb
+      PMA_ABSOLUTE_URI: https://pma.loc/
+      UPLOAD_LIMIT: 500M
+    networks:
+      - dev-network
+
+networks:
+  dev-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  mariadb_data:
+  postgres_data:
+  redis_data:

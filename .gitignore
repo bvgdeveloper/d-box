@@ -1,0 +1,9 @@
+# Игнорируем сгенерированные SSL сертификаты и ключи
+certs/*.crt
+certs/*.key
+certs/*.pem
+!certs/.gitkeep
+
+# Системный мусор
+.DS_Store
+Thumbs.db
