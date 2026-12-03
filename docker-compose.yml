@@ -8,7 +8,6 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      # Монтируем папку на уровень выше, где лежат ВСЕ твои проекты:
       - ../:/var/www/html
       - ./nginx:/etc/nginx/conf.d:ro
       - ./certs:/etc/nginx/certs:ro
@@ -23,7 +22,6 @@ services:
     container_name: dev_php
     restart: unless-stopped
     volumes:
-      # Точно так же монтируем в PHP:
       - ../:/var/www/html
       - ./php/custom.ini:/usr/local/etc/php/conf.d/custom.ini:ro
       - ./php/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini:ro
@@ -33,7 +31,7 @@ services:
     networks:
       - dev-network
 
-  # --- Базы данных (выбираешь нужную при старте) ---
+  # --- Базы данных ---
   mysql:
     image: mysql:8.0
     container_name: dev_mysql
@@ -92,6 +90,22 @@ services:
     networks:
       - dev-network
 
+  # --- Elasticsearch для Magento 2 ---
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.18
+    container_name: dev_elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - dev-network
+
   # --- phpMyAdmin ---
   phpmyadmin:
     image: phpmyadmin/phpmyadmin:latest
@@ -113,3 +127,4 @@ volumes:
   mariadb_data:
   postgres_data:
   redis_data:
+  elasticsearch_data:
