@@ -121,3 +121,16 @@ echo -e " \033[1;33mPHP Version:\033[0m $(php -r 'echo PHP_VERSION;') | \033[1;3
 echo -e " \033[1;33mWorking Dir:\033[0m /var/www/html (All your projects are here)"
 echo -e "\033[0;36m--------------------------------------------------------------------------------\033[0m"
 fi
+
+# --- nvm / Node.js ---
+export NVM_DIR="/home/www-data/.nvm"
+export NVM_NODEJS_ORG_MIRROR="https://unofficial-builds.nodejs.org/download/release"
+[ -s /usr/local/share/nvm/nvm.sh ] && . /usr/local/share/nvm/nvm.sh
+# Если версия по умолчанию уже установлена — подключаем её при входе в шелл
+nvm ls default >/dev/null 2>&1 && nvm use default >/dev/null 2>&1
+
+# Полная очистка экрана и истории прокрутки
+alias clear='printf "\033[H\033[2J\033[3J"'
+bind -x '"\C-l": printf "\033[H\033[2J\033[3J"'
+# Пересчитывать размер окна после каждой команды
+shopt -s checkwinsize

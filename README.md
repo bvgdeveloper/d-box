@@ -16,7 +16,7 @@ docker compose up -d nginx php mysql phpmyadmin
 /home/user_name/devilbox/data/www/my-magento  /home/user_name/WEB-Projects/my-magento  none  bind  0  0
 
 
-sudo mount --bind ~/devilbox/data/www/meat4you ~/WEB-Projects/meat4you
+sudo mount --bind ~/devilbox/data/www/meat4you/project ~/WEB-Projects/meat4you
 
 
 sudo mount --bind ~/devilbox/data/www/wp ~/WEB-Projects/wp
